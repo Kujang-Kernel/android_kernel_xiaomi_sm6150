@@ -1,0 +1,35 @@
+name: Build Kujang ROCCET on PixelOS QPR2 A17 (4.14 Vantom)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld llvm bc bison flex libssl-dev libelf-dev
+
+      - name: Make defconfig
+        run: |
+          make O=out ARCH=arm64 CC=clang LD=ld.lld LLVM=1 sweet_defconfig
+          grep -E 'CONFIG_TCP_CONG_ROCCET|CONFIG_DEFAULT_TCP_CONG|CONFIG_DEFAULT_ROCCET|CONFIG_NET_SCH_FQ_CODEL|CONFIG_K6_CHARGE|CONFIG_KSU' out/.config
+
+      - name: Build Image.gz + modules
+        run: |
+          make -j"$(nproc --all)" O=out ARCH=arm64 CC=clang LD=ld.lld LLVM=1 Image.gz modules
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kujang-PixelOS-QPR2-A17-ROCCET
+          path: |
+            out/arch/arm64/boot/Image.gz
+            out/.config
