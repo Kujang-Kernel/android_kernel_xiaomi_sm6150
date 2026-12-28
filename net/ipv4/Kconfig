@@ -723,6 +723,9 @@ choice
 	config DEFAULT_BBR
 		bool "BBR" if TCP_CONG_BBR=y
 
+	config DEFAULT_ROCCET
+		bool "ROCCET" if TCP_CONG_ROCCET=y
+
 	config DEFAULT_RENO
 		bool "Reno"
 endchoice
@@ -733,6 +736,14 @@ config TCP_CONG_CUBIC
 	tristate
 	depends on !TCP_CONG_ADVANCED
 	default y
+
+config TCP_CONG_ROCCET
+	tristate "TCP ROCCET (RTT-Oriented CUBIC for cellular)"
+	depends on TCP_CONG_ADVANCED
+	---help---
+	TCP ROCCET is an RTT-oriented extension of CUBIC designed for
+	cellular/5G networks, using LAUNCH slow start and ORBITER congestion
+	avoidance with RTT and ACK-rate based congestion detection.
 
 config DEFAULT_TCP_CONG
 	string
@@ -747,6 +758,7 @@ config DEFAULT_TCP_CONG
 	default "dctcp" if DEFAULT_DCTCP
 	default "cdg" if DEFAULT_CDG
 	default "bbr" if DEFAULT_BBR
+	default "roccet" if DEFAULT_ROCCET
 	default "cubic"
 
 config TCP_MD5SIG

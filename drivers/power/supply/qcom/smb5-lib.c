@@ -3248,7 +3248,16 @@ int smblib_set_prop_system_temp_level(struct smb_charger *chg,
 			val->intval, batt_temp.intval, chg->thermal_levels,
 			chg->system_temp_level, chg->real_charger_type);
 
-	chg->system_temp_level = val->intval;
+	{
+		int level = val->intval;
+
+		/* Kujang daily-safe fast charge: cap thermal level <= 3 while batt < 42C.
+		 * Stock JEITA/CP guards and FCC/ICL constants remain untouched.
+		 */
+		if (batt_temp.intval < 420 && level > 3)
+			level = 3;
+		chg->system_temp_level = level;
+	}
 
 	if (!chg->use_bq_pump) {
 		if (chg->system_temp_level >= (chg->thermal_levels - 1)) {
